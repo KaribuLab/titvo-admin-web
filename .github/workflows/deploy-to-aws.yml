@@ -28,6 +28,9 @@ jobs:
       AWS_STAGE: ${{ vars.AWS_STAGE }}
       AWS_ACCOUNT_ID: ${{ secrets.AWS_ACCOUNT_ID }}
       AWS_ROLE_ARN: ${{ secrets.AWS_ROLE_ARN }}
+      # Optional custom domain; both empty keeps the default CloudFront domain.
+      ADMIN_DOMAIN_NAME: ${{ vars.ADMIN_DOMAIN_NAME }}
+      ACM_CERTIFICATE_ARN: ${{ secrets.ACM_CERTIFICATE_ARN }}
       AWS_EC2_METADATA_DISABLED: "true"
     steps:
       - uses: actions/checkout@v4

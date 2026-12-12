@@ -115,8 +115,22 @@ resource "aws_cloudfront_distribution" "spa" {
     }
   }
 
+  # Custom domain is opt-in: with no `domain_name` the distribution keeps
+  # serving only on its default *.cloudfront.net name and certificate.
+  aliases = var.domain_name == "" ? [] : [var.domain_name]
+
   viewer_certificate {
-    cloudfront_default_certificate = true
+    cloudfront_default_certificate = var.domain_name == ""
+    acm_certificate_arn            = var.domain_name == "" ? null : var.acm_certificate_arn
+    ssl_support_method             = var.domain_name == "" ? null : "sni-only"
+    minimum_protocol_version       = var.domain_name == "" ? "TLSv1" : "TLSv1.2_2021"
+  }
+
+  lifecycle {
+    precondition {
+      condition     = (var.domain_name == "") == (var.acm_certificate_arn == "")
+      error_message = "domain_name and acm_certificate_arn must be set together (or both left empty)."
+    }
   }
 }
 

@@ -31,4 +31,10 @@ inputs = {
   bucket_name             = local.bucket_name
   api_gateway_domain_name = "${dependency.parameters.outputs.parameters["${local.base_path}/infra/apigateway/account/api_gateway_id"]}.execute-api.${local.serverless.locals.region}.amazonaws.com"
   common_tags             = local.common_tags
+  # Optional custom domain. Both come from the deployment environment
+  # (GitHub environment variable/secret); empty keeps the default
+  # *.cloudfront.net domain. The certificate is created and validated
+  # outside this stack because the DNS zone is not hosted in AWS.
+  domain_name         = get_env("ADMIN_DOMAIN_NAME", "")
+  acm_certificate_arn = get_env("ACM_CERTIFICATE_ARN", "")
 }
