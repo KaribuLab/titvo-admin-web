@@ -92,10 +92,11 @@ test('supported v5 account guard runs before deployment', () => {
   const deploy = yaml.indexOf('run: bash scripts/deploy-aws.sh deploy')
   assert.ok(deploy > credentials.index + credentials[0].length, 'account guard must precede deployment')
 })
-test('workflow manual-only and protected OIDC job with pre-auth validation', () => {
+test('workflow manual or staging-called, protected OIDC job with pre-auth validation', () => {
   const yaml = readFileSync('.github/workflows/deploy-to-aws.yml', 'utf8')
   assert.match(yaml, /on:\n  workflow_dispatch:/)
-  assert.doesNotMatch(yaml, /\n  (push|pull_request|schedule|workflow_call):/)
+  assert.match(yaml, /\n  workflow_call:\n    inputs:\n      environment:\n[\s\S]*?type: string\n        required: true/)
+  assert.doesNotMatch(yaml, /\n  (push|pull_request|schedule):/)
   assert.match(yaml, /environment: \$\{\{ inputs.environment \}\}/)
   assert.match(yaml, /permissions:\n      contents: read\n      id-token: write/)
   for (const key of ['AWS_REGION', 'AWS_STAGE']) assert.match(yaml, new RegExp(`${key}: \\$\\{\\{ vars\\.${key} \\}\\}`))
@@ -105,3 +106,18 @@ test('workflow manual-only and protected OIDC job with pre-auth validation', () 
   for (const command of ['npm ci', 'node --test test/deployment/offline.mjs', 'npm test', 'npm run build', 'bash scripts/deploy-aws.sh deploy']) assert.ok(yaml.includes(command))
   assert.match(yaml, /GITHUB_STEP_SUMMARY|Deployment summary/)
 })
+test('staging stage passes preflight', () => {
+  const result = run({ AWS_REGION: 'us-east-1', AWS_STAGE: 'staging', BUILD_DIR: 'missing' }, 'preflight')
+  assert.equal(result.status, 0)
+  assert.equal(result.stderr, '')
+})
+test('staging caller runs only on the staging branch and reuses the deploy workflow', () => {
+  const yaml = readFileSync('.github/workflows/deploy-to-staging.yml', 'utf8')
+  assert.match(yaml, /on:\n  push:\n    branches: \[staging\]\n/)
+  assert.doesNotMatch(yaml, /\n  (pull_request|schedule|workflow_dispatch):/)
+  assert.match(yaml, /permissions: \{\}/)
+  assert.match(yaml, /uses: \.\/\.github\/workflows\/deploy-to-aws\.yml\n    with:\n      environment: staging/)
+  assert.match(yaml, /permissions:\n      contents: read\n      id-token: write/)
+  assert.doesNotMatch(yaml, /AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY|secrets/)
+})
+

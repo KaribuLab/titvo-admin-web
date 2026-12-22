@@ -1,8 +1,19 @@
 # Deploy the admin web manually
 
 Use **Actions → Deploy admin web to AWS → Run workflow**, select a reviewed
-ref and a configured GitHub environment. Preparing or merging this workflow does
-not deploy anything: `workflow_dispatch` is its only trigger.
+ref and a configured GitHub environment. Merging to `main` does not deploy
+anything: production is only deployed through `workflow_dispatch`.
+
+## Staging (automatic)
+
+`deploy-to-staging.yml` runs on every push to the `staging` branch and calls the
+same workflow (`workflow_call`) with the `staging` GitHub environment. Configure
+it with the variables `AWS_REGION=us-east-1` and `AWS_STAGE=staging` and the
+secrets `AWS_ACCOUNT_ID` and `AWS_ROLE_ARN` (OIDC role), and restrict its
+deployment branches to `staging`. Preflight, the account guard and the deployment
+summary are the same. The custom domain is optional: set `ADMIN_DOMAIN_NAME` and
+`ACM_CERTIFICATE_ARN` (a us-east-1 certificate) on the environment once the
+staging domain exists; CloudFront's default domain works without them.
 
 ## Before the first rollout
 
@@ -21,7 +32,7 @@ Configure these **GitHub environment variables** (no guessed target defaults):
 | Variable | Required value |
 | --- | --- |
 | `AWS_REGION` | Explicit commercial AWS region, for example a region shaped `us-east-2`; choose the actual target, not this example. |
-| `AWS_STAGE` | `test` or `prod`, matching the existing stage configuration and SSM prerequisite. LocalStack is not an AWS deployment target. |
+| `AWS_STAGE` | `test`, `staging` or `prod`, matching the existing stage configuration and SSM prerequisite. LocalStack is not an AWS deployment target. |
 
 Configure these **GitHub environment secrets**:
 

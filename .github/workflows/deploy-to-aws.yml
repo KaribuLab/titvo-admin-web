@@ -7,6 +7,14 @@ on:
         description: Configured GitHub environment (approval and target variables)
         type: environment
         required: true
+  # Called by deploy-to-staging.yml on pushes to the staging branch. The target still comes from
+  # the GitHub environment's variables, never from the caller's code.
+  workflow_call:
+    inputs:
+      environment:
+        description: Configured GitHub environment (approval and target variables)
+        type: string
+        required: true
 
 permissions: {}
 
