@@ -7,7 +7,7 @@ case "${1:-}" in
   *) fail 'usage: bash scripts/deploy-aws.sh preflight|deploy' ;;
 esac
 [[ ${AWS_REGION:-} =~ ^[a-z]{2}-[a-z]+-[0-9]+$ ]] || fail 'invalid AWS_REGION'
-[[ ${AWS_STAGE:-} =~ ^(test|prod)$ ]] || fail 'invalid AWS_STAGE'
+[[ ${AWS_STAGE:-} =~ ^(test|staging|prod)$ ]] || fail 'invalid AWS_STAGE'
 [[ ${AWS_ACCOUNT_ID:-} =~ ^[0-9]{12}$ ]] || fail 'invalid AWS_ACCOUNT_ID'
 [[ ${AWS_ROLE_ARN:-} =~ ^arn:aws:iam::${AWS_ACCOUNT_ID}:role/[A-Za-z0-9_+=,.@/-]+$ ]] || fail 'invalid AWS_ROLE_ARN'
 [[ $mode == preflight ]] && exit 0
