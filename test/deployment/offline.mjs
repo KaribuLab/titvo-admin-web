@@ -96,6 +96,7 @@ test('workflow manual or staging-called, protected OIDC job with pre-auth valida
   const yaml = readFileSync('.github/workflows/deploy-to-aws.yml', 'utf8')
   assert.match(yaml, /on:\n  workflow_dispatch:/)
   assert.match(yaml, /\n  workflow_call:\n    inputs:\n      environment:\n[\s\S]*?type: string\n        required: true/)
+  assert.match(yaml, /    secrets:\n      AWS_ACCOUNT_ID:\n        required: true\n      AWS_ROLE_ARN:\n        required: true\n/)
   assert.doesNotMatch(yaml, /\n  (push|pull_request|schedule):/)
   assert.match(yaml, /environment: \$\{\{ inputs.environment \}\}/)
   assert.match(yaml, /permissions:\n      contents: read\n      id-token: write/)
@@ -118,6 +119,7 @@ test('staging caller runs only on the staging branch and reuses the deploy workf
   assert.match(yaml, /permissions: \{\}/)
   assert.match(yaml, /uses: \.\/\.github\/workflows\/deploy-to-aws\.yml\n    with:\n      environment: staging/)
   assert.match(yaml, /permissions:\n      contents: read\n      id-token: write/)
-  assert.doesNotMatch(yaml, /AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY|secrets/)
+  assert.match(yaml, /    secrets:\n      AWS_ACCOUNT_ID: \$\{\{ secrets\.AWS_ACCOUNT_ID \}\}\n      AWS_ROLE_ARN: \$\{\{ secrets\.AWS_ROLE_ARN \}\}\n      ACM_CERTIFICATE_ARN: \$\{\{ secrets\.ACM_CERTIFICATE_ARN \}\}\n/)
+  assert.doesNotMatch(yaml, /AWS_ACCESS_KEY_ID|AWS_SECRET_ACCESS_KEY|inherit/)
 })
 
